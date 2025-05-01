@@ -1,0 +1,155 @@
+**StudentXchange Final Project Setup Guide**
+
+This document outlines everything you and your teammate need to know to build, test, and demo your full-stack StudentXchange project.
+
+---
+
+Project Structure:
+
+PS_25-1/
+├── backend/
+│   ├── server.js
+│   ├── db.js
+│   ├── auth.js
+│   ├── listings.js
+│   └── admin.js
+├── frontend/
+│   ├── package.json
+│   └── src/
+│       ├── App.js
+│       └── pages/
+│           ├── LoginPage.jsx
+│           ├── SignupPage.jsx
+│           ├── ListingDetailPage.jsx
+│           ├── AdminPage.jsx
+│           └── (optional) CreateListingPage.jsx
+
+---
+
+Backend Setup:
+
+1. Start Server:
+
+Terminal:
+cd backend
+node server.js
+
+2. Files:
+- db.js: Connects to MySQL
+- auth.js: Handles /signup and /login
+- listings.js: Fetches listings
+- admin.js: Deletes listings
+- server.js: Main entry point
+
+3. MySQL Tables:
+
+CREATE DATABASE studentxchange;
+USE studentxchange;
+
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  password VARCHAR(255) NOT NULL,
+  isAdmin BOOLEAN DEFAULT FALSE
+);
+
+CREATE TABLE listings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  description TEXT,
+  price DECIMAL(10,2),
+  seller_email VARCHAR(255)
+);
+
+Make Admin Users:
+
+UPDATE users SET isAdmin = 1 WHERE email = 'admin1@example.com';
+UPDATE users SET isAdmin = 1 WHERE email = 'admin2@example.com';
+
+Add Test Listings:
+
+INSERT INTO listings (title, description, price, seller_email)
+VALUES ('Graphing Calculator', 'Used TI-84 Plus', 45.00, 'admin1@example.com');
+
+---
+
+Frontend Pages:
+
+LoginPage.jsx:
+- POST to /auth/login
+- If admin: navigate('/admin')
+- If user: navigate('/listing/1') or homepage
+
+SignupPage.jsx:
+- POST to /auth/signup
+- Show confirmation or auto-login
+
+ListingDetailPage.jsx:
+- GET /listings/:id
+- Show title, description, price
+
+AdminPage.jsx:
+- GET /listings
+- Show list with delete buttons (DELETE /admin/listing/:id)
+
+CreateListingPage.jsx (Optional):
+- Form to POST /listings
+
+---
+
+Testing Backend Routes:
+
+PowerShell (Windows):
+
+Signup:
+Invoke-RestMethod -Uri http://localhost:3001/auth/signup `
+  -Method Post `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{ "email": "admin1@example.com", "password": "test123" }'
+
+Login:
+Invoke-RestMethod -Uri http://localhost:3001/auth/login `
+  -Method Post `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{ "email": "admin1@example.com", "password": "test123" }'
+
+Create Listing:
+Invoke-RestMethod -Uri http://localhost:3001/listings `
+  -Method Post `
+  -Headers @{ "Content-Type" = "application/json" } `
+  -Body '{ "title": "Bike", "description": "Blue 10-speed", "price": 100.00, "seller_email": "admin1@example.com" }'
+
+Delete Listing:
+Invoke-RestMethod -Uri http://localhost:3001/admin/listing/1 -Method Delete
+
+---
+
+Regular Terminal (Mac/Linux):
+
+Signup:
+curl -X POST http://localhost:3001/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin1@example.com","password":"test123"}'
+
+Login:
+curl -X POST http://localhost:3001/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin1@example.com","password":"test123"}'
+
+Create Listing:
+curl -X POST http://localhost:3001/listings \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Bike","description":"Blue 10-speed","price":100.00,"seller_email":"admin1@example.com"}'
+
+Delete Listing:
+curl -X DELETE http://localhost:3001/admin/listing/1
+
+---
+
+Admin Accounts:
+- Email: admin1@example.com
+- Email: admin2@example.com
+- Password: test123
+
+Use isAdmin = 1 in DB to give access to AdminPage.
+
