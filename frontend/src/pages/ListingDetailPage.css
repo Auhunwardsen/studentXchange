@@ -1,0 +1,60 @@
+.listing-detail-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 20px;
+  }
+  
+  .listing-detail-card {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 1px 8px rgba(0, 0, 0, 0.1);
+    text-align: left;
+    position: relative;
+  }
+  
+  .listing-image {
+    height: 200px;
+    background: #e0e0e0;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #888;
+    font-size: 1rem;
+  }
+  
+  .listing-info h2 {
+    margin-bottom: 10px;
+    color: #2e7d32;
+  }
+  
+  .listing-info p {
+    margin: 10px 0;
+    font-size: 1rem;
+  }
+  
+  .back-link {
+    display: inline-block;
+    margin-top: 20px;
+    text-decoration: none;
+    color: #4caf50;
+    font-weight: 500;
+  }
+  .back-link:hover {
+    text-decoration: underline;
+  }
+  
+  .error-message {
+    color: red;
+    text-align: center;
+    margin-top: 30px;
+  }
+  
+  .loading {
+    text-align: center;
+    margin-top: 40px;
+    color: #555;
+  }
+  
