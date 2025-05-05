@@ -4,9 +4,20 @@ import './AdminPage.css';
 
 export default function AdminPage() {
   const [listings, setListings] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [editingUser, setEditingUser] = useState(null);
+  const [editingListingId, setEditingListingId] = useState(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [title, setTitle] = useState('');
+  const [price, setPrice] = useState('');
+  const [sellerEmail, setSellerEmail] = useState('');
+  const [updateMessage, setUpdateMessage] = useState('');
+  const [view, setView] = useState('listings');
 
   useEffect(() => {
     fetchListings();
+    fetchUsers();
   }, []);
 
   const fetchListings = async () => {
@@ -15,6 +26,15 @@ export default function AdminPage() {
       setListings(res.data);
     } catch (err) {
       console.error('Failed to fetch listings:', err);
+    }
+  };
+
+  const fetchUsers = async () => {
+    try {
+      const res = await axios.get('http://localhost:3001/admin/users');
+      setUsers(res.data);
+    } catch (err) {
+      console.error('Failed to fetch users:', err);
     }
   };
 
@@ -29,33 +49,140 @@ export default function AdminPage() {
     }
   };
 
+  const startEditUser = (user) => {
+    setEditingUser(user.id);
+    setEmail(user.email);
+    setPassword('');
+    setUpdateMessage('');
+  };
+
+  const handleUserUpdate = async () => {
+    try {
+      await axios.put(`http://localhost:3001/admin/users/${editingUser}`, {
+        email,
+        password
+      });
+      setUpdateMessage('User updated successfully!');
+      setEditingUser(null);
+      fetchUsers();
+    } catch (err) {
+      setUpdateMessage('Failed to update user');
+      console.error(err);
+    }
+  };
+
+  const startEditListing = (listing) => {
+    setEditingListingId(listing.id);
+    setTitle(listing.title);
+    setPrice(listing.price);
+    setSellerEmail(listing.seller_email);
+    setUpdateMessage('');
+  };
+
+  const handleListingUpdate = async () => {
+    try {
+      await axios.put(`http://localhost:3001/listings/${editingListingId}`, {
+        title,
+        price,
+        seller_email: sellerEmail
+      });
+      setUpdateMessage('Listing updated successfully!');
+      setEditingListingId(null);
+      fetchListings();
+    } catch (err) {
+      setUpdateMessage('Failed to update listing');
+      console.error(err);
+    }
+  };
+
   return (
     <div className="page-container">
-      <h2>Admin Moderation Page</h2>
-      <table className="admin-table">
-        <thead>
-          <tr>
-            <th>Title</th>
-            <th>Seller</th>
-            <th>Price</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {listings.map((listing) => (
-            <tr key={listing.id}>
-              <td>{listing.title}</td>
-              <td>{listing.seller_email}</td>
-              <td>${listing.price}</td>
-              <td>
-                <button className="delete-button" onClick={() => handleDelete(listing.id)}>
-                  Delete
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="admin-header">
+        <h2 className="admin-title">Admin Moderation Page</h2>
+        <div className="view-toggle-buttons">
+          <button onClick={() => setView('listings')} className={view === 'listings' ? 'active' : ''}>Listings</button>
+          <button onClick={() => setView('users')} className={view === 'users' ? 'active' : ''}>User Accounts</button>
+        </div>
+      </div>
+
+      {view === 'listings' && (
+        <div className="admin-panel">
+          <h3 className="section-title">Listings</h3>
+          <button onClick={fetchListings} className="refresh-button">Refresh Listings</button>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Seller</th>
+                <th>Price</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {listings.map((listing) => (
+                <tr key={listing.id}>
+                  <td>{listing.title}</td>
+                  <td>{listing.seller_email}</td>
+                  <td>${listing.price}</td>
+                  <td>
+                    <button className="edit-button" onClick={() => startEditListing(listing)}>Edit</button>
+                    <button className="delete-button" onClick={() => handleDelete(listing.id)}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {editingListingId && (
+            <div className="edit-form">
+              <h4>Editing Listing ID #{editingListingId}</h4>
+              <input type="text" placeholder="Title" value={title} onChange={(e) => setTitle(e.target.value)} />
+              <input type="text" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} />
+              <input type="email" placeholder="Seller Email" value={sellerEmail} onChange={(e) => setSellerEmail(e.target.value)} />
+              <button onClick={handleListingUpdate}>Update Listing</button>
+              {updateMessage && <p>{updateMessage}</p>}
+            </div>
+          )}
+        </div>
+      )}
+
+      {view === 'users' && (
+        <div className="admin-panel">
+          <h3 className="section-title">User Accounts</h3>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Admin?</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map(user => (
+                <tr key={user.id}>
+                  <td>{user.id}</td>
+                  <td>{user.email}</td>
+                  <td>{user.isAdmin ? 'Yes' : 'No'}</td>
+                  <td>
+                    <button className="edit-button" onClick={() => startEditUser(user)}>Edit</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          {editingUser && (
+            <div className="edit-form">
+              <h4>Editing User ID #{editingUser}</h4>
+              <input type="email" placeholder="New email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input type="password" placeholder="New password (optional)" value={password} onChange={(e) => setPassword(e.target.value)} />
+              <button onClick={handleUserUpdate}>Update</button>
+              {updateMessage && <p>{updateMessage}</p>}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

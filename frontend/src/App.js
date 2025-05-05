@@ -33,14 +33,15 @@ function Navigation({ user, setUser }) {
       <div className="nav-left">
         <Link to="/listings" className="nav-link">Home</Link>
         {user && <Link to="/create" className="nav-link">Create Listing</Link>}
+        {user?.isAdmin && <Link to="/admin" className="nav-link">Admin</Link>}
       </div>
-
+  
       <div className="nav-center">
         {user?.email && (
           <span className="nav-user">Logged in as: <strong>{user.email}</strong></span>
         )}
       </div>
-
+  
       <div className="nav-right">
         {!user ? (
           <>
