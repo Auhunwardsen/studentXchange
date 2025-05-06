@@ -1,11 +1,13 @@
-// backend/routes/listings.js
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const db = require('./db');
 const router = express.Router();
 
-// Multer setup
+// Serve static image files
+router.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+
+// Multer setup for image uploads
 const storage = multer.diskStorage({
   destination: 'uploads/',
   filename: (req, file, cb) => {
@@ -14,7 +16,10 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-// POST /listings - Create listing with optional image
+/**
+ * POST /listings
+ * Create a new listing
+ */
 router.post('/', upload.single('image'), async (req, res) => {
   const { title, description, price, seller_email } = req.body;
   const image_url = req.file ? `/uploads/${req.file.filename}` : null;
@@ -35,7 +40,10 @@ router.post('/', upload.single('image'), async (req, res) => {
   }
 });
 
-// GET all listings
+/**
+ * GET /listings
+ * Get all listings
+ */
 router.get('/', async (req, res) => {
   try {
     const [results] = await db.query('SELECT * FROM listings');
@@ -46,7 +54,10 @@ router.get('/', async (req, res) => {
   }
 });
 
-// GET /listings/:id - Fetch a single listing
+/**
+ * GET /listings/:id
+ * Get a specific listing
+ */
 router.get('/:id', async (req, res) => {
   const { id } = req.params;
   try {
@@ -54,26 +65,58 @@ router.get('/:id', async (req, res) => {
     if (results.length === 0) return res.status(404).json({ message: 'Listing not found' });
     res.json(results[0]);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ message: 'Failed to fetch listing' });
   }
 });
 
-// DELETE /listings/:id - Delete a listing
+/**
+ * PUT /listings/:id
+ * Update a listing
+ */
+router.put('/:id', async (req, res) => {
+  const { id } = req.params;
+  const { title, price, seller_email } = req.body;
+
+  if (!title || !price || !seller_email) {
+    return res.status(400).json({ message: 'Missing required fields' });
+  }
+
+  try {
+    const [result] = await db.query(
+      'UPDATE listings SET title = ?, price = ?, seller_email = ? WHERE id = ?',
+      [title, price, seller_email, id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Listing not found' });
+    }
+
+    res.json({ message: 'Listing updated' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to update listing' });
+  }
+});
+
+/**
+ * DELETE /listings/:id
+ * Delete a listing
+ */
 router.delete('/:id', async (req, res) => {
   const { id } = req.params;
   try {
     const [result] = await db.query('DELETE FROM listings WHERE id = ?', [id]);
+
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: 'Listing not found or already deleted' });
     }
+
     res.json({ message: 'Listing deleted successfully' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Failed to delete listing' });
   }
 });
-
-// Serve static image files
-router.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 module.exports = router;

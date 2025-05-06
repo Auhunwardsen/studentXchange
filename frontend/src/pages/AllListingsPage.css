@@ -1,0 +1,71 @@
+/* AllListingsPage.css */
+
+
+.all-listings-wrapper {
+    max-width: 1000px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+  
+  .all-listings-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .all-listings-header h2 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #333;
+  }
+
+  
+.listing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .listing-card {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 10px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  
+  .listing-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  }
+  
+  .listing-title {
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #2e7d32;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 8px;
+  }
+  
+  .listing-title:hover {
+    text-decoration: underline;
+  }
+  
+  .listing-email {
+    color: #555;
+    font-size: 0.9rem;
+  }
+  .admin-header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .admin-header h2 {
+    font-size: 26px;
+    color: #000000; /* optional: match navbar green */
+    margin: 0;
+  }

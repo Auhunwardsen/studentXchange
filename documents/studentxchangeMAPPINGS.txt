@@ -1,7 +1,10 @@
 **StudentXchange Final Project Setup Guide**
 
-This document outlines everything you and your teammate need to know to build, test, and demo your full-stack StudentXchange project.
+//Notes for Setup and testing things
 
+VALUES 
+  ('admin1@example.com', 'admin1pass', TRUE),
+  ('admin2@example.com', 'admin2pass', TRUE);
 ---
 
 Project Structure:
