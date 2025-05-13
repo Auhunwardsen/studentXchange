@@ -1,0 +1,63 @@
+.confirmation-wrapper {
+    max-width: 480px;
+    margin: 3rem auto;
+    padding: 2rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+    background-color: #fafafa;
+  }
+  
+  .confirmation-wrapper h1 {
+    margin-bottom: 1.5rem;
+    font-size: 1.75rem;
+  }
+  
+  .confirmation-wrapper p {
+    margin-bottom: 2rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  
+  .confirmation-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+  }
+  
+  .confirmation-buttons button {
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+  
+  .confirmation-buttons button:first-of-type {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  .confirmation-buttons button:first-of-type:hover {
+    background-color: #218838;
+  }
+  
+  .confirmation-buttons button:last-of-type {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  .confirmation-buttons button:last-of-type:hover {
+    background-color: #c82333;
+  }
+  
+  .confirmation-wrapper a {
+    color: #007bff;
+    text-decoration: none;
+  }
+  
+  .confirmation-wrapper a:hover {
+    text-decoration: underline;
+  }
+  
