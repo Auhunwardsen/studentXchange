@@ -1,11 +1,11 @@
 import React from 'react';
-import { useLocation, useHistory, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import './ConfirmationPage.css';
 
 export default function ConfirmationPage() {
-  const history = useHistory();
-  const { state } = useLocation();
-  const { listing } = state || {};
+  const navigate = useNavigate();
+  const location = useLocation();
+  const listing = location?.state?.listing;
 
   if (!listing) {
     return (
@@ -17,12 +17,11 @@ export default function ConfirmationPage() {
 
   const handleConfirm = async () => {
     try {
-      // TODO: replace alert with real API call, e.g.:
-      // await axios.post('/api/purchase', { listingId: listing.id });
+      // Replace with real API call later
       alert(`You’ve purchased "${listing.title}" for $${Number(listing.price).toFixed(2)}!`);
-      history.push('/');
+      navigate('/');
     } catch (err) {
-      console.error(err);
+      console.error('Purchase error:', err);
       alert('Purchase failed. Please try again.');
     }
   };
@@ -36,7 +35,7 @@ export default function ConfirmationPage() {
       </p>
       <div className="confirmation-buttons">
         <button onClick={handleConfirm}>Yes, Confirm</button>
-        <button onClick={() => history.goBack()}>Cancel</button>
+        <button onClick={() => navigate(-1)}>Cancel</button>
       </div>
     </div>
   );

@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, useHistory, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import './ListingDetailPage.css';
 
 export default function ListingDetailPage() {
   const { id } = useParams();
-  const history = useHistory();
+  const navigate = useNavigate();
   const [listing, setListing] = useState(null);
   const [error, setError] = useState('');
   const [flagSuccess, setFlagSuccess] = useState(false);
   const [flagError, setFlagError] = useState('');
+  const [loading, setLoading] = useState(true); // <-- this was missing
 
   useEffect(() => {
     async function fetchListing() {
@@ -20,7 +21,7 @@ export default function ListingDetailPage() {
         console.error('Failed to fetch listing', err);
         setError('Could not load listing.');
       } finally {
-        setLoading(false);
+        setLoading(false); // <-- this was undefined before
       }
     }
     fetchListing();
@@ -38,7 +39,7 @@ export default function ListingDetailPage() {
   };
 
   if (error) return <p className="error-message">{error}</p>;
-  if (!listing) return <p className="loading">Loading listing details...</p>;
+  if (loading) return <p className="loading">Loading listing details...</p>;
 
   return (
     <div className="listing-detail-container">
