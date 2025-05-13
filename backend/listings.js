@@ -1,31 +1,27 @@
 const express = require('express');
-const multer  = require('multer');
-const path    = require('path');
-const db      = require('./db');
-const router  = express.Router();
+const multer = require('multer');
+const path = require('path');
+const db = require('./db');
+const router = express.Router();
 
 // Serve static image files
-router.use(
-  '/uploads',
-  express.static(path.join(__dirname, '..', 'uploads'))
-);
+router.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // Multer setup for image uploads
 const storage = multer.diskStorage({
   destination: 'uploads/',
-  filename:    (req, file, cb) => {
+  filename: (req, file, cb) => {
     cb(null, Date.now() + path.extname(file.originalname));
   },
 });
 
 ////////////////////////////////////////////////////////////////////////////////
 // GET /listings
-// Get all listings, optionally filtered by the 'search' query param.
 ////////////////////////////////////////////////////////////////////////////////
 router.get('/', async (req, res) => {
   try {
     const { search } = req.query;
-    let query  = 'SELECT * FROM listings';
+    let query = 'SELECT * FROM listings';
     let params = [];
 
     if (search) {
@@ -48,10 +44,7 @@ router.get('/', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const [results] = await db.query(
-      'SELECT * FROM listings WHERE id = ?',
-      [id]
-    );
+    const [results] = await db.query('SELECT * FROM listings WHERE id = ?', [id]);
     if (results.length === 0) {
       return res.status(404).json({ message: 'Listing not found' });
     }
@@ -65,39 +58,38 @@ router.get('/:id', async (req, res) => {
 ////////////////////////////////////////////////////////////////////////////////
 // POST /listings
 ////////////////////////////////////////////////////////////////////////////////
-router.post(
-  '/',
-  multer({ storage }).single('image'),
-  async (req, res) => {
-    try {
-      const { title, description, price } = req.body;
-      const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
+router.post('/', multer({ storage }).single('image'), async (req, res) => {
+  try {
+    const { title, description, price, seller_email } = req.body;
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : null;
 
-      const [result] = await db.query(
-        'INSERT INTO listings (title, description, price, image) VALUES (?, ?, ?, ?)',
-        [title, description, price, imagePath]
-      );
-      const inserted = {
-        id: result.insertId,
-        title,
-        description,
-        price,
-        image: imagePath,
-      };
-      return res.status(201).json(inserted);
-    } catch (err) {
-      console.error('Error creating listing:', err);
-      return res.status(500).json({ message: 'Failed to create listing' });
-    }
+    const [result] = await db.query(
+      'INSERT INTO listings (title, description, price, image_url, seller_email) VALUES (?, ?, ?, ?, ?)',
+      [title, description, price, imagePath, seller_email]
+    );
+
+    const inserted = {
+      id: result.insertId,
+      title,
+      description,
+      price,
+      image_url: imagePath,
+      seller_email,
+    };
+
+    return res.status(201).json(inserted);
+  } catch (err) {
+    console.error('Error creating listing:', err);
+    return res.status(500).json({ message: 'Failed to create listing' });
   }
-);
+});
 
 ////////////////////////////////////////////////////////////////////////////////
 // PUT /listings/:id
 ////////////////////////////////////////////////////////////////////////////////
 router.put('/:id', async (req, res) => {
   try {
-    const { id }                        = req.params;
+    const { id } = req.params;
     const { title, description, price } = req.body;
 
     const [result] = await db.query(
@@ -108,6 +100,7 @@ router.put('/:id', async (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: 'Listing not found' });
     }
+
     return res.json({ message: 'Listing updated successfully' });
   } catch (err) {
     console.error('Error updating listing:', err);
@@ -121,16 +114,12 @@ router.put('/:id', async (req, res) => {
 router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const [result] = await db.query(
-      'DELETE FROM listings WHERE id = ?',
-      [id]
-    );
+    const [result] = await db.query('DELETE FROM listings WHERE id = ?', [id]);
 
     if (result.affectedRows === 0) {
-      return res
-        .status(404)
-        .json({ message: 'Listing not found or already deleted' });
+      return res.status(404).json({ message: 'Listing not found or already deleted' });
     }
+
     return res.json({ message: 'Listing deleted successfully' });
   } catch (err) {
     console.error('Error deleting listing:', err);
@@ -140,7 +129,6 @@ router.delete('/:id', async (req, res) => {
 
 ////////////////////////////////////////////////////////////////////////////////
 // POST /listings/:id/flag
-// Flag a listing for review
 ////////////////////////////////////////////////////////////////////////////////
 router.post('/:id/flag', async (req, res) => {
   const { id } = req.params;
@@ -155,7 +143,6 @@ router.post('/:id/flag', async (req, res) => {
 
 ////////////////////////////////////////////////////////////////////////////////
 // POST /listings/:id/clear-flag
-// Clear the flag from a listing
 ////////////////////////////////////////////////////////////////////////////////
 router.post('/:id/clear-flag', async (req, res) => {
   const { id } = req.params;
@@ -170,8 +157,6 @@ router.post('/:id/clear-flag', async (req, res) => {
 
 ////////////////////////////////////////////////////////////////////////////////
 // POST /listings/purchase
-// Body: { listingId }
-// Deletes the listing (simulating a purchase) and returns a success message.
 ////////////////////////////////////////////////////////////////////////////////
 router.post('/purchase', async (req, res) => {
   try {
@@ -180,10 +165,7 @@ router.post('/purchase', async (req, res) => {
       return res.status(400).json({ message: 'Missing listingId' });
     }
 
-    const [result] = await db.query(
-      'DELETE FROM listings WHERE id = ?',
-      [listingId]
-    );
+    const [result] = await db.query('DELETE FROM listings WHERE id = ?', [listingId]);
 
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: 'Listing not found or already sold' });

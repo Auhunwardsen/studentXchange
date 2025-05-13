@@ -10,7 +10,7 @@ export default function ListingDetailPage() {
   const [error, setError] = useState('');
   const [flagSuccess, setFlagSuccess] = useState(false);
   const [flagError, setFlagError] = useState('');
-  const [loading, setLoading] = useState(true); // <-- this was missing
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function fetchListing() {
@@ -21,7 +21,7 @@ export default function ListingDetailPage() {
         console.error('Failed to fetch listing', err);
         setError('Could not load listing.');
       } finally {
-        setLoading(false); // <-- this was undefined before
+        setLoading(false);
       }
     }
     fetchListing();
@@ -36,6 +36,10 @@ export default function ListingDetailPage() {
       setFlagError('Failed to flag listing.');
       setFlagSuccess(false);
     }
+  };
+
+  const handlePurchase = () => {
+    navigate('/confirm', { state: { listing } });
   };
 
   if (error) return <p className="error-message">{error}</p>;
@@ -88,7 +92,22 @@ export default function ListingDetailPage() {
         </div>
 
         <div style={{ marginTop: '32px', textAlign: 'center' }}>
-          <Link to="/listings" className="back-link"> Back to Listings</Link>
+          <Link to="/listings" className="back-link">Back to Listings</Link>
+          <button
+            onClick={handlePurchase}
+            style={{
+              display: 'block',
+              margin: '20px auto 0',
+              padding: '10px 20px',
+              backgroundColor: '#007bff',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer'
+            }}
+          >
+            Purchase
+          </button>
         </div>
 
       </div>

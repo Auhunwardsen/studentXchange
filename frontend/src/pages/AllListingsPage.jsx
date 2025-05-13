@@ -5,18 +5,47 @@ import './AllListingsPage.css';
 
 export default function AllListingsPage() {
   const [listings, setListings] = useState([]);
+  const [search, setSearch] = useState('');
+  const [input, setInput] = useState('');
 
   useEffect(() => {
-    axios.get('http://localhost:3001/listings')
-      .then(res => setListings(res.data))
-      .catch(err => console.error('Failed to fetch listings', err));
-  }, []);
+    const fetchListings = async () => {
+      try {
+        const url = search
+          ? `http://localhost:3001/listings?search=${encodeURIComponent(search)}`
+          : 'http://localhost:3001/listings';
+        const res = await axios.get(url);
+        setListings(res.data);
+      } catch (err) {
+        console.error('Failed to fetch listings', err);
+      }
+    };
+
+    fetchListings();
+  }, [search]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSearch(input.trim());
+  };
 
   return (
     <div className="all-listings-wrapper">
       <div className="all-listings-header">
         <h2>All Listings</h2>
       </div>
+
+      <form onSubmit={handleSubmit} className="search-form">
+        <input
+          type="text"
+          name="searchInput"
+          placeholder="Search listings..."
+          className="search-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <button type="submit" className="search-button">Search</button>
+      </form>
 
       {listings.length === 0 ? (
         <p style={{ textAlign: 'center' }}>No listings available.</p>
