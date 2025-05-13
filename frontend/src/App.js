@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ListingDetailPage from './pages/ListingDetailPage';
+import ConfirmationPage from './pages/ConfirmationPage';
 import AdminPage from './pages/AdminPage';
 import AllListingsPage from './pages/AllListingsPage';
 import CreateListingPage from './pages/CreateListingPage';
@@ -78,6 +79,7 @@ function App() {
         <Route path="/login" element={<LoginPage setUser={setUser} />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/listing/:id" element={<ListingDetailPage />} />
+        <Route path="/confirm" element={<ConfirmationPage />} />
         <Route path="/admin" element={user?.isAdmin ? <AdminPage /> : <Navigate to="/login" />} />
         <Route path="/listings" element={<AllListingsPage />} />
         <Route path="/create" element={user ? <CreateListingPage user={user} /> : <Navigate to="/login" />} />

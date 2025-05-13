@@ -1,19 +1,29 @@
-import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useParams, useHistory, Link } from 'react-router-dom';
 import axios from 'axios';
 import './ListingDetailPage.css';
 
 export default function ListingDetailPage() {
   const { id } = useParams();
+  const history = useHistory();
   const [listing, setListing] = useState(null);
   const [error, setError] = useState('');
   const [flagSuccess, setFlagSuccess] = useState(false);
   const [flagError, setFlagError] = useState('');
 
   useEffect(() => {
-    axios.get(`http://localhost:3001/listings/${id}`)
-      .then(res => setListing(res.data))
-      .catch(() => setError('Failed to load listing.'));
+    async function fetchListing() {
+      try {
+        const res = await axios.get(`http://localhost:3001/listings/${id}`);
+        setListing(res.data);
+      } catch (err) {
+        console.error('Failed to fetch listing', err);
+        setError('Could not load listing.');
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchListing();
   }, [id]);
 
   const handleFlag = async () => {
