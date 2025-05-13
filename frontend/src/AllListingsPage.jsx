@@ -1,38 +1,52 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import './AllListingsPage.css';
+import ListingCard from '../components/ListingCard'; // adjust path if needed
 
 export default function AllListingsPage() {
-  const [listings, setListings] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [listings,   setListings]   = useState([]);
 
   useEffect(() => {
-    axios.get('http://localhost:3001/listings')
-      .then(res => setListings(res.data))
-      .catch(err => console.error('Failed to fetch listings', err));
-  }, []);
+    async function fetchListings() {
+      try {
+        // Hit backend with optional ?search= term
+        const res = await axios.get(
+          `/api/listings?search=${encodeURIComponent(searchTerm)}`
+        );
+        setListings(res.data);
+      } catch (err) {
+        console.error('Error fetching listings:', err);
+      }
+    }
+    fetchListings();
+  }, [searchTerm]);
 
   return (
-    <div className="all-listings-wrapper">
-      <div className="all-listings-header">
-        <h2>All Listings</h2>
-      </div>
+    <div className="all-listings-page">
+      <h1>Browse Listings</h1>
 
-      {listings.length === 0 ? (
-        <p style={{ textAlign: 'center' }}>No listings available.</p>
-      ) : (
-        <div className="listing-grid">
-          {listings.map((listing) => (
-            <div key={listing.id} className="listing-card">
-              <Link to={`/listing/${listing.id}`} className="listing-title">
-                {listing.title}
-              </Link>
-              <p><strong>Price:</strong> ${Number(listing.price).toFixed(2)}</p>
-              <p className="listing-email">{listing.seller_email}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <input
+        type="text"
+        placeholder="Search by title or description…"
+        value={searchTerm}
+        onChange={e => setSearchTerm(e.target.value)}
+        className="search-input"
+        style={{ padding: '0.5rem', width: '100%', maxWidth: '400px', marginBottom: '1rem' }}
+      />
+
+      <div className="listings-grid">
+        {listings.length > 0 ? (
+          listings.map(item => (
+            <ListingCard
+              key={item.id || item._id}
+              listing={item}
+            />
+          ))
+        ) : (
+          <p>No listings found.</p>
+        )}
+      </div>
     </div>
   );
 }
