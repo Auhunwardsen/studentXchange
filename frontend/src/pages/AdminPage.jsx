@@ -49,6 +49,15 @@ export default function AdminPage() {
     }
   };
 
+  const handleClearFlag = async (id) => {
+    try {
+      await axios.post(`http://localhost:3001/listings/${id}/clear-flag`);
+      fetchListings();
+    } catch (err) {
+      console.error('Failed to clear flag:', err);
+    }
+  };
+
   const startEditUser = (user) => {
     setEditingUser(user.id);
     setEmail(user.email);
@@ -102,6 +111,7 @@ export default function AdminPage() {
         <div className="view-toggle-buttons">
           <button onClick={() => setView('listings')} className={view === 'listings' ? 'active' : ''}>Listings</button>
           <button onClick={() => setView('users')} className={view === 'users' ? 'active' : ''}>User Accounts</button>
+          <button onClick={() => setView('review')} className={view === 'review' ? 'active' : ''}>Review</button>
         </div>
       </div>
 
@@ -181,6 +191,41 @@ export default function AdminPage() {
               {updateMessage && <p>{updateMessage}</p>}
             </div>
           )}
+        </div>
+      )}
+
+      {view === 'review' && (
+        <div className="admin-panel">
+          <h3 className="section-title">Flagged Listings</h3>
+          <button onClick={fetchListings} className="refresh-button">Refresh</button>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Seller</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {listings.filter(l => l.isFlagged).map((listing) => (
+                <tr key={listing.id}>
+                  <td>{listing.title}</td>
+                  <td>{listing.seller_email}</td>
+                  <td>
+                    <a
+                      className="view-button"
+                      href={`/listing/${listing.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View
+                    </a>
+                    <button className="clear-flag-button" onClick={() => handleClearFlag(listing.id)}>Clear Flag</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

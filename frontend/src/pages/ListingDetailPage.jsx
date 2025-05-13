@@ -7,8 +7,9 @@ export default function ListingDetailPage() {
   const { id } = useParams();
   const history = useHistory();
   const [listing, setListing] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState(null);
+  const [error, setError] = useState('');
+  const [flagSuccess, setFlagSuccess] = useState(false);
+  const [flagError, setFlagError] = useState('');
 
   useEffect(() => {
     async function fetchListing() {
@@ -25,40 +26,71 @@ export default function ListingDetailPage() {
     fetchListing();
   }, [id]);
 
-  if (loading) return <p>Loading listing…</p>;
-  if (error)   return <p>{error}</p>;
+  const handleFlag = async () => {
+    try {
+      await axios.post(`http://localhost:3001/listings/${id}/flag`);
+      setFlagSuccess(true);
+      setFlagError('');
+    } catch {
+      setFlagError('Failed to flag listing.');
+      setFlagSuccess(false);
+    }
+  };
+
+  if (error) return <p className="error-message">{error}</p>;
+  if (!listing) return <p className="loading">Loading listing details...</p>;
 
   return (
-    <div className="listing-detail-wrapper">
-      <Link to="/" className="back-link">← Back to all listings</Link>
+    <div className="listing-detail-container">
+      <div className="listing-detail-card">
 
-      <h1 className="detail-title">{listing.title}</h1>
-      {listing.image && (
-        <img
-          src={listing.image.startsWith('http')
-            ? listing.image
-            : `http://localhost:3001${listing.image}`
-          }
-          alt={listing.title}
-          className="detail-image"
-        />
-      )}
-      <p className="detail-description">{listing.description}</p>
-      <p className="detail-price">
-        <strong>Price:</strong> ${Number(listing.price).toFixed(2)}
-      </p>
+        <div className="listing-image" style={{
+          width: '100%',
+          maxWidth: '400px',
+          height: '300px',
+          margin: '0 auto 16px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: '#f0f0f0',
+          borderRadius: '8px',
+          overflow: 'hidden'
+        }}>
+          {listing.image_url ? (
+            <img
+              src={`http://localhost:3001${listing.image_url}`}
+              alt="Listing"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain'
+              }}
+            />
+          ) : (
+            <span>No image available</span>
+          )}
+        </div>
 
-      <button
-        className="buy-now-button"
-        onClick={() =>
-          history.push({
-            pathname: '/confirm',
-            state: { listing }
-          })
-        }
-      >
-        Buy Now
-      </button>
+        <div className="listing-info">
+          <h2>{listing.title}</h2>
+          <p><strong>Description:</strong> {listing.description}</p>
+          <p><strong>Price:</strong> ${Number(listing.price).toFixed(2)}</p>
+          <p><strong>Seller Email:</strong> <a href={`mailto:${listing.seller_email}`}>{listing.seller_email}</a></p>
+        </div>
+
+        <div style={{ marginTop: '24px' }}>
+          <button className="flag-button" onClick={handleFlag}>
+            Flag Listing
+          </button>
+          {flagSuccess && <p className="success-message">Listing flagged for review.</p>}
+          {flagError && <p className="error-message">{flagError}</p>}
+        </div>
+
+        <div style={{ marginTop: '32px', textAlign: 'center' }}>
+          <Link to="/listings" className="back-link"> Back to Listings</Link>
+        </div>
+
+      </div>
     </div>
   );
 }

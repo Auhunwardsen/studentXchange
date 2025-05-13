@@ -13,9 +13,9 @@ async function insertAdmins() {
         ('admin2@example.com', ?, TRUE)
     `, [admin1Pass, admin2Pass]);
 
-    console.log('✅ Admin users inserted.');
+    console.log(' Admin users inserted.');
   } catch (err) {
-    console.error('❌ Error inserting admins:', err);
+    console.error(' Error inserting admins:', err);
   } finally {
     process.exit();
   }

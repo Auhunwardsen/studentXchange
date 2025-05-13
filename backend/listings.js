@@ -143,4 +143,34 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+/**
+ * POST /listings/:id/flag
+ * Flag a listing for review
+ */
+router.post('/:id/flag', async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query('UPDATE listings SET isFlagged = 1 WHERE id = ?', [id]);
+    res.json({ message: 'Listing flagged for review' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to flag listing' });
+  }
+});
+
+/**
+ * POST /listings/:id/clear-flag
+ * Clear the flag from a listing
+ */
+router.post('/:id/clear-flag', async (req, res) => {
+  const { id } = req.params;
+  try {
+    await db.query('UPDATE listings SET isFlagged = 0 WHERE id = ?', [id]);
+    res.json({ message: 'Listing flag cleared' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Failed to clear flag' });
+  }
+});
+
 module.exports = router;

@@ -24,6 +24,13 @@ export default function AllListingsPage() {
         <div className="listing-grid">
           {listings.map((listing) => (
             <div key={listing.id} className="listing-card">
+              {listing.image_url && (
+                <img
+                  src={`http://localhost:3001${listing.image_url}`}
+                  alt="Thumbnail"
+                  style={{ width: '100%', height: '160px', objectFit: 'cover', marginBottom: '8px' }}
+                />
+              )}
               <Link to={`/listing/${listing.id}`} className="listing-title">
                 {listing.title}
               </Link>
