@@ -10,7 +10,9 @@ export default function ConfirmationPage() {
   if (!listing) {
     return (
       <div className="confirmation-wrapper">
-        <p>No listing selected. <Link to="/">Go back to listings.</Link></p>
+        <p>
+          No listing selected. <Link to="/">Go back to listings.</Link>
+        </p>
       </div>
     );
   }
